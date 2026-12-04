@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Page Not Found')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container main-content">
+    <section class="card error-card">
+        <span class="error-code">404</span>
+        <h1>Parcel or Page Not Found</h1>
+        <p class="lead">We could not find the tracking number or page you requested. Double-check the URL or search again from the home page.</p>
+        <div class="form-actions">
+            <a th:href="@{/}" class="btn btn-primary">Return to Parcel Search</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

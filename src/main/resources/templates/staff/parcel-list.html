@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('All Parcels')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container main-content">
+    <div class="section-header page-header-bar">
+        <div>
+            <h1>All Campus Parcels</h1>
+            <p class="lead">Manage incoming mailroom parcels, filter by status, and update delivery progress.</p>
+        </div>
+        <a th:href="@{/staff/parcels/new}" class="btn btn-primary">+ Register New Parcel</a>
+    </div>
+
+    <section class="card filter-card">
+        <form th:action="@{/staff/parcels}" method="get" class="filter-form">
+            <label for="statusFilter">Filter by Status:</label>
+            <select id="statusFilter" name="status" class="form-control filter-select">
+                <option value="" th:selected="${selectedStatus == null}">All Statuses</option>
+                <option th:each="st : ${allStatuses}"
+                        th:value="${st}"
+                        th:text="${st.displayName}"
+                        th:selected="${selectedStatus == st}">Status</option>
+            </select>
+            <button type="submit" class="btn btn-secondary">Apply Filter</button>
+            <a th:if="${selectedStatus != null}" th:href="@{/staff/parcels}" class="btn btn-link">Clear</a>
+        </form>
+    </section>
+
+    <section class="card">
+        <div th:if="${parcelPage.isEmpty()}" class="empty-state">
+            <p class="empty-title">No parcels found.</p>
+            <p class="empty-hint">Try clearing the status filter or register a new parcel.</p>
+        </div>
+
+        <div th:if="${!parcelPage.isEmpty()}" class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th scope="col">Tracking Number</th>
+                    <th scope="col">Recipient</th>
+                    <th scope="col">ID / Type</th>
+                    <th scope="col">Courier</th>
+                    <th scope="col">Date Received</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="parcel : ${parcelPage.content}">
+                    <td>
+                        <a th:href="@{/parcels/{tn}(tn=${parcel.trackingNumber})}"
+                           th:text="${parcel.trackingNumber}"
+                           class="tracking-link">PKG-20260101-0001</a>
+                    </td>
+                    <td th:text="${parcel.recipientName}">Recipient Name</td>
+                    <td>
+                        <span th:text="${parcel.recipientId}">ID</span>
+                        <span class="sub-tag" th:text="${parcel.recipientType.displayName}">Student</span>
+                    </td>
+                    <td th:text="${parcel.senderCourier}">Courier</td>
+                    <td th:text="${#temporals.format(parcel.dateReceived, 'dd MMM yyyy')}">01 Jan 2026</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${parcel.status.cssClass}"
+                              th:text="${parcel.status.displayName}">Received</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/parcels/{tn}(tn=${parcel.trackingNumber})}" class="btn btn-secondary btn-sm">
+                            Manage
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav th:if="${parcelPage.totalPages > 1}" class="pagination" aria-label="Parcel List Pagination">
+            <a th:if="${parcelPage.hasPrevious()}"
+               th:href="@{/staff/parcels(page=${parcelPage.number - 1}, status=${selectedStatus})}"
+               class="btn btn-secondary btn-sm">&larr; Previous</a>
+            <span th:if="${!parcelPage.hasPrevious()}" class="btn btn-disabled btn-sm">&larr; Previous</span>
+
+            <span class="pagination-info">
+                Page <strong th:text="${parcelPage.number + 1}">1</strong> of <strong th:text="${parcelPage.totalPages}">1</strong>
+                (<span th:text="${parcelPage.totalElements}">0</span> total)
+            </span>
+
+            <a th:if="${parcelPage.hasNext()}"
+               th:href="@{/staff/parcels(page=${parcelPage.number + 1}, status=${selectedStatus})}"
+               class="btn btn-secondary btn-sm">Next &rarr;</a>
+            <span th:if="${!parcelPage.hasNext()}" class="btn btn-disabled btn-sm">Next &rarr;</span>
+        </nav>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Staff Login')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container main-content">
+    <section class="card auth-card">
+        <h1>Mailroom Staff Login</h1>
+        <p class="lead">Sign in with your IARE staff credentials to register parcels and update delivery statuses.</p>
+
+        <div th:if="${param.error}" class="alert alert-error" role="alert">
+            <p>Invalid username or password. Please try again.</p>
+        </div>
+
+        <div th:if="${param.logout}" class="alert alert-success" role="status">
+            <p>You have been signed out successfully.</p>
+        </div>
+
+        <form th:action="@{/login}" method="post" class="styled-form">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text"
+                       id="username"
+                       name="username"
+                       class="form-control"
+                       autocomplete="username"
+                       autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password"
+                       id="password"
+                       name="password"
+                       class="form-control"
+                       autocomplete="current-password">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

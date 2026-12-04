@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register New Parcel')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container main-content">
+    <div class="page-actions">
+        <a th:href="@{/staff/parcels}" class="back-link">&larr; Back to All Parcels</a>
+    </div>
+
+    <section class="card form-card">
+        <h1>Register Incoming Parcel</h1>
+        <p class="lead">Log a new parcel received at the IARE Mailroom. A unique tracking number will be generated automatically.</p>
+
+        <form th:action="@{/staff/parcels/new}"
+              th:object="${parcelForm}"
+              method="post"
+              novalidate
+              class="styled-form">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="recipientName">Recipient Name <span class="required-mark">*</span></label>
+                    <input type="text"
+                           id="recipientName"
+                           th:field="*{recipientName}"
+                           th:classappend="${#fields.hasErrors('recipientName')} ? 'input-error' : ''"
+                           placeholder="e.g., Aarav Sharma"
+                           class="form-control">
+                    <span class="field-error" th:if="${#fields.hasErrors('recipientName')}" th:errors="*{recipientName}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="recipientId">Recipient ID (Roll No. / Staff ID) <span class="required-mark">*</span></label>
+                    <input type="text"
+                           id="recipientId"
+                           th:field="*{recipientId}"
+                           th:classappend="${#fields.hasErrors('recipientId')} ? 'input-error' : ''"
+                           placeholder="e.g., 26951A1286 or IARE-FAC-104"
+                           class="form-control">
+                    <span class="field-error" th:if="${#fields.hasErrors('recipientId')}" th:errors="*{recipientId}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="recipientType">Recipient Type <span class="required-mark">*</span></label>
+                    <select id="recipientType"
+                            th:field="*{recipientType}"
+                            th:classappend="${#fields.hasErrors('recipientType')} ? 'input-error' : ''"
+                            class="form-control">
+                        <option value="">-- Select Type --</option>
+                        <option th:each="type : ${recipientTypes}"
+                                th:value="${type}"
+                                th:text="${type.displayName}">Student</option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('recipientType')}" th:errors="*{recipientType}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="recipientEmail">Recipient Email (Optional)</label>
+                    <input type="email"
+                           id="recipientEmail"
+                           th:field="*{recipientEmail}"
+                           th:classappend="${#fields.hasErrors('recipientEmail')} ? 'input-error' : ''"
+                           placeholder="e.g., student@iare.ac.in"
+                           class="form-control">
+                    <span class="field-error" th:if="${#fields.hasErrors('recipientEmail')}" th:errors="*{recipientEmail}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="senderCourier">Sender / Courier Service <span class="required-mark">*</span></label>
+                    <input type="text"
+                           id="senderCourier"
+                           th:field="*{senderCourier}"
+                           th:classappend="${#fields.hasErrors('senderCourier')} ? 'input-error' : ''"
+                           placeholder="e.g., Amazon Logistics, Blue Dart, DTDC"
+                           class="form-control">
+                    <span class="field-error" th:if="${#fields.hasErrors('senderCourier')}" th:errors="*{senderCourier}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="dateReceived">Date Received <span class="required-mark">*</span></label>
+                    <input type="date"
+                           id="dateReceived"
+                           th:field="*{dateReceived}"
+                           th:classappend="${#fields.hasErrors('dateReceived')} ? 'input-error' : ''"
+                           class="form-control">
+                    <span class="field-error" th:if="${#fields.hasErrors('dateReceived')}" th:errors="*{dateReceived}"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Parcel Description <span class="required-mark">*</span></label>
+                <textarea id="description"
+                          th:field="*{description}"
+                          th:classappend="${#fields.hasErrors('description')} ? 'input-error' : ''"
+                          rows="3"
+                          placeholder="Brief description of package size, condition, or contents..."
+                          class="form-control"></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Register Parcel</button>
+                <a th:href="@{/staff/parcels}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

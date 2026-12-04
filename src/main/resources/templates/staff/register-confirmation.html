@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Parcel Registered')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container main-content">
+    <section class="card confirmation-card">
+        <div class="confirmation-badge">Parcel Registered Successfully</div>
+        <h1>Tracking Number Generated</h1>
+        <p class="lead">Share this tracking number with the recipient so they can follow their parcel's status.</p>
+
+        <div class="tracking-box">
+            <span class="tracking-box-label">Tracking Number</span>
+            <strong class="tracking-box-code" th:text="${parcel.trackingNumber}">PKG-20260101-0001</strong>
+        </div>
+
+        <div class="details-grid">
+            <div class="detail-item">
+                <span class="detail-label">Recipient</span>
+                <span class="detail-value" th:text="${parcel.recipientName} + ' (' + ${parcel.recipientId} + ')'">Name</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Courier</span>
+                <span class="detail-value" th:text="${parcel.senderCourier}">Courier</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Date Received</span>
+                <span class="detail-value" th:text="${#temporals.format(parcel.dateReceived, 'dd MMM yyyy')}">01 Jan 2026</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Current Status</span>
+                <span class="badge"
+                      th:classappend="${parcel.status.cssClass}"
+                      th:text="${parcel.status.displayName}">Received</span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a th:href="@{/parcels/{tn}(tn=${parcel.trackingNumber})}" class="btn btn-primary">View Parcel Details</a>
+            <a th:href="@{/staff/parcels/new}" class="btn btn-secondary">Register Another Parcel</a>
+            <a th:href="@{/staff/parcels}" class="btn btn-link">Go to All Parcels</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

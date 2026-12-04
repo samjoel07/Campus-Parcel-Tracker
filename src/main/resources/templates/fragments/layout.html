@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | IARE Campus Parcel Tracker'">IARE Campus Parcel Tracker</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:fragment="navbar" class="site-header">
+    <div class="container header-inner">
+        <a th:href="@{/}" class="brand">
+            <img th:src="@{/images/iare-logo.png}" alt="Institute of Aeronautical Engineering Logo" class="brand-logo">
+            <div class="brand-text">
+                <span class="brand-title">Campus Parcel Tracker</span>
+                <span class="brand-subtitle">Institute of Aeronautical Engineering</span>
+            </div>
+        </a>
+
+        <nav class="main-nav" aria-label="Primary Navigation">
+            <a th:href="@{/}" class="nav-link">Track Parcel</a>
+
+            <a th:href="@{/staff/parcels}" class="nav-link" sec:authorize="hasAnyRole('STAFF', 'ADMIN')">All Parcels</a>
+            <a th:href="@{/staff/parcels/new}" class="nav-link" sec:authorize="hasAnyRole('STAFF', 'ADMIN')">Register Parcel</a>
+
+            <a th:href="@{/login}" class="nav-link nav-cta" sec:authorize="isAnonymous()">Staff Login</a>
+
+            <form th:action="@{/logout}" method="post" class="nav-logout-form" sec:authorize="isAuthenticated()">
+                <button type="submit" class="nav-link nav-logout-btn">
+                    Logout (<span sec:authentication="name">staff</span>)
+                </button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container footer-inner">
+        <p class="footer-title">Institute of Aeronautical Engineering (Autonomous) &mdash; Dundigal, Hyderabad - 500043</p>
+        <p class="footer-meta">Campus Mailroom &amp; Parcel Tracking Portal &bull; Built with Java 21, Spring Boot &amp; Thymeleaf</p>
+    </div>
+</footer>
+
+</body>
+</html>

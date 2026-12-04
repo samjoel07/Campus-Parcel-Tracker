@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Parcel ' + ${parcel.trackingNumber})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container main-content">
+    <div class="page-actions">
+        <a th:href="@{/}" class="back-link">&larr; Back to Search</a>
+        <a th:if="${isStaff}" th:href="@{/staff/parcels}" class="back-link">All Parcels List &rarr;</a>
+    </div>
+
+    <div th:if="${statusSuccess}" class="alert alert-success" role="status">
+        <p th:text="${statusSuccess}"></p>
+    </div>
+    <div th:if="${statusError}" class="alert alert-error" role="alert">
+        <p th:text="${statusError}"></p>
+    </div>
+
+    <section class="card">
+        <div class="parcel-header">
+            <div>
+                <span class="eyebrow">Tracking Number</span>
+                <h1 class="tracking-heading" th:text="${parcel.trackingNumber}">PKG-20260101-0001</h1>
+            </div>
+            <span class="badge badge-lg"
+                  th:classappend="${parcel.status.cssClass}"
+                  th:text="${parcel.status.displayName}">Received</span>
+        </div>
+
+        <p th:if="${!isStaff}" class="privacy-note">
+            For recipient privacy, personal details are hidden on the public tracking view. Staff members can sign in to view full parcel records.
+        </p>
+
+        <div th:if="${isStaff}" class="details-grid">
+            <div class="detail-item">
+                <span class="detail-label">Recipient Name</span>
+                <span class="detail-value" th:text="${parcel.recipientName}">Name</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Recipient ID</span>
+                <span class="detail-value" th:text="${parcel.recipientId}">ID</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Recipient Type</span>
+                <span class="detail-value" th:text="${parcel.recipientType.displayName}">Student</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Recipient Email</span>
+                <span class="detail-value" th:text="${parcel.recipientEmail != null ? parcel.recipientEmail : 'Not provided'}">email</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Sender / Courier</span>
+                <span class="detail-value" th:text="${parcel.senderCourier}">Courier</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Date Received</span>
+                <span class="detail-value" th:text="${#temporals.format(parcel.dateReceived, 'dd MMM yyyy')}">01 Jan 2026</span>
+            </div>
+            <div class="detail-item detail-item-full">
+                <span class="detail-label">Description</span>
+                <span class="detail-value" th:text="${parcel.description}">Description</span>
+            </div>
+        </div>
+    </section>
+
+    <section th:if="${isStaff}" class="card">
+        <h2>Update Parcel Status</h2>
+
+        <div th:if="${#lists.isEmpty(allowedNextStatuses)}" class="alert alert-info">
+            <p>This parcel has been marked as <strong>Delivered</strong>. No further status transitions are permitted.</p>
+        </div>
+
+        <form th:if="${!#lists.isEmpty(allowedNextStatuses)}"
+              th:action="@{/staff/parcels/{tn}/status(tn=${parcel.trackingNumber})}"
+              th:object="${statusUpdateForm}"
+              method="post"
+              novalidate
+              class="styled-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="newStatus">Next Status</label>
+                    <select id="newStatus" th:field="*{newStatus}" class="form-control">
+                        <option value="">-- Select next status --</option>
+                        <option th:each="st : ${allowedNextStatuses}"
+                                th:value="${st}"
+                                th:text="${st.displayName}">Status</option>
+                    </select>
+                </div>
+
+                <div class="form-group form-group-wide">
+                    <label for="note">Update Note (Optional)</label>
+                    <input type="text"
+                           id="note"
+                           th:field="*{note}"
+                           maxlength="300"
+                           placeholder="e.g., Handed over to recipient with ID verification"
+                           class="form-control">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Status Update</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Status History Timeline</h2>
+
+        <div th:if="${#lists.isEmpty(history)}" class="empty-state">
+            <p>No status history recorded yet.</p>
+        </div>
+
+        <ol th:if="${!#lists.isEmpty(history)}" class="timeline">
+            <li th:each="entry : ${history}" class="timeline-item">
+                <div class="timeline-marker" th:classappend="${entry.newStatus.cssClass}"></div>
+                <div class="timeline-content">
+                    <div class="timeline-top">
+                        <span class="badge"
+                              th:classappend="${entry.newStatus.cssClass}"
+                              th:text="${entry.newStatus.displayName}">Status</span>
+                        <span th:if="${entry.oldStatus != null}" class="timeline-transition">
+                            from <strong th:text="${entry.oldStatus.displayName}">Old</strong>
+                        </span>
+                        <time class="timeline-time"
+                              th:text="${#temporals.format(entry.changedAt, 'dd MMM yyyy, hh:mm a')}">01 Jan 2026, 10:00 AM</time>
+                    </div>
+                    <p th:if="${entry.note != null and !#strings.isEmpty(entry.note)}"
+                       class="timeline-note"
+                       th:text="${entry.note}">Note</p>
+                    <p class="timeline-actor">
+                        Updated by: <strong th:text="${entry.changedBy}">admin</strong>
+                    </p>
+                </div>
+            </li>
+        </ol>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
